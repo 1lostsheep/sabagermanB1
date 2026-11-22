@@ -55,7 +55,9 @@ export async function render(root) {
           try { await api.post("/api/paz/goal", { minutes: Number(inp.value) }); msg.textContent = " Saved ✓"; }
           catch { msg.textContent = " Use a number from 5 to 180."; }
         } }, "Save"), msg,
-        h("div", { class: "muted" }, "It rises by 5 minutes every Monday until 75. Saving sets this week's goal; the weekly rise continues from there."));
+        h("div", { class: "muted" }, "It rises by 5 minutes every Monday until 75. Saving sets this week's goal; the weekly rise continues from there."),
+        h("div", {}, h("b", {}, "Perfect word days in a row: "), String(d.perfect_days),
+          h("span", { class: "muted" }, " — at 3 she gets 5 bonus new words in 'Keep going' (once a day).")));
     })(),
     h("div", { class: "muted" }, `7 days up to ${d.today}`),
     h("div", { class: "grid" },

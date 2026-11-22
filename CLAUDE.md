@@ -35,7 +35,7 @@ A local German-learning app for **Saba**, so she passes the **DTZ at B1**. Paz b
 1. Explanations are in **very simple English (A2)**, with an **icon** next to every instruction.
 2. Every hard word or rule has an **optional Amharic hint** she can tap. Hints are **off by default**, and she can flag a hint that is wrong.
 3. Every new word has a **picture and audio**.
-4. **One task per screen**, big buttons, very little text, **at most 5 new words per lesson**.
+4. **One task per screen**, big buttons, very little text, **at most 5 new words per lesson**. After 3 study days in a row with every word right, she gets one bonus mini-lesson of 5 more new words per day in "Keep going" (Paz, 22 Nov 2026).
 5. Audio can **always be replayed and slowed down** (1×, 0.75×, 0.6×).
 6. **Warm tone**:
    - no red crosses and no error red; say "Try again 💪" instead;
@@ -75,7 +75,7 @@ The monthly content workflow is `/new-month` (see `.claude/commands/new-month.md
 ## Phases
 1. **Phase 1 (done):** placement test, daily lesson runner, flashcards with SRS, progress screen, Paz's page, content pipeline and the first batch. Speaking and AI marking show "coming soon" cards.
 2. **Phase 2:** voice speaking partner (whisper, Claude, Piper) and AI letter marking.
-3. **Phase 3:** monthly mock DTZ, level estimates, automatic re-plan and weekly email to Paz.
+3. **Phase 3:** monthly mock DTZ, level estimates, automatic re-plan and weekly email to Paz. (A daily time goal already exists: 30 min, +5 every Monday, up to 75.)
 4. **Phase 4:** monthly content refresh from her report.
 
 ## Working style

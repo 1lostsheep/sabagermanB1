@@ -82,3 +82,22 @@ def test_no_new_words_left():
 def test_words_of_last_week():
     intro = {"a": MON - timedelta(days=7), "b": MON - timedelta(days=6), "c": MON - timedelta(days=1), "d": MON}
     assert lp.words_of_last_week(intro, MON) == ["b", "c"]
+
+
+def test_perfect_days_in_a_row():
+    d = [MON + timedelta(days=i) for i in range(5)]
+    rows = [(d[0], "review", 3, 5),                       # not perfect
+            (d[1], "review", 5, 5), (d[1], "new_words", 6, 6),
+            (d[2], "review", 4, 4), (d[2], "listening", 1, 2),   # listening doesn't count
+            (d[3], "new_words", 6, 6), (d[3], "speaking", None, None)]
+    assert lp.perfect_days_in_a_row(rows) == 3
+    rows.append((d[4], "weekly_test", 9, 10))
+    assert lp.perfect_days_in_a_row(rows) == 0
+    assert lp.perfect_days_in_a_row([]) == 0
+
+
+def test_bonus_words_skip_todays_planned_words():
+    c = content()
+    planned = ["w-s0", "w-s1", "w-s2", "w-s3", "w-s4"]
+    assert lp.bonus_words(c, set(), reserved=planned) == ["w-s5", "w-s6"]
+    assert lp.bonus_words(c, {f"w-s{i}" for i in range(7)}) == ["w-d0", "w-d1", "w-d2"]

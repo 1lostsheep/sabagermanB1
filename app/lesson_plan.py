@@ -109,3 +109,30 @@ def words_of_last_week(cards_introduced: dict, day: date) -> list[str]:
     start = day - timedelta(days=6)
     return [w for w, d in sorted(cards_introduced.items(), key=lambda x: (x[1], x[0]))
             if start <= d < day]
+
+
+# ---------------- faster pace when she knows her words ----------------
+PERFECT_DAYS_FOR_BONUS = 3     # Paz's rule (22 Nov 2026): 3 study days in a row with every word right
+WORD_BLOCKS = ("review", "new_words", "weekly_test")
+
+
+def perfect_days_in_a_row(results) -> int:
+    """results: iterable of (day, block, score, max) from block_result.
+    Counts the most recent study days (days with word practice) where every word block
+    was 100% right on the first try. Rest days without word practice don't break the run."""
+    by_day: dict = {}
+    for day, block, score, mx in results:
+        if block in WORD_BLOCKS and mx:
+            by_day.setdefault(day, []).append((score or 0) >= mx)
+    run = 0
+    for day in sorted(by_day, reverse=True):
+        if all(by_day[day]):
+            run += 1
+        else:
+            break
+    return run
+
+
+def bonus_words(content, introduced: set, reserved=(), limit: int = NEW_WORDS_PER_DAY) -> list[str]:
+    """The next new words for a bonus mini-lesson, skipping today's planned words (reserved)."""
+    return next_new_words(content, set(introduced) | set(reserved), limit)

@@ -160,3 +160,25 @@ def test_goal_rises_5_minutes_each_week_up_to_75(client, monkeypatch):
     assert client.get("/api/state").get_json()["goal_minutes"] == 60
     monkeypatch.setenv("COACH_TODAY", "2027-03-01")
     assert client.get("/api/state").get_json()["goal_minutes"] == 75        # capped
+
+
+def test_bonus_words_after_three_perfect_days(client, monkeypatch):
+    finish_placement(client)
+    assert client.get("/api/bonus").get_json()["bonus_ready"] is False
+    for d in ("2026-11-09", "2026-11-10", "2026-11-11"):
+        monkeypatch.setenv("COACH_TODAY", d)
+        today = client.get("/api/today").get_json()
+        nw = next(b for b in today["blocks"] if b["type"] == "new_words")
+        client.post("/api/words/learned", json={"word_ids": nw["word_ids"]})
+        client.post("/api/block/done", json={"key": "new_words", "score": 6, "max": 6})
+    b = client.get("/api/bonus").get_json()
+    assert b["perfect_days"] == 3 and b["bonus_ready"] is True and len(b["words"]) == 5
+    # bonus words are not the ones already learned, nor tomorrow's... they are new
+    client.post("/api/words/learned", json={"word_ids": [w["id"] for w in b["words"]]})
+    client.post("/api/bonus/done")
+    assert client.get("/api/bonus").get_json()["bonus_ready"] is False      # once a day
+    assert client.get("/api/state").get_json()["bonus_ready"] is False
+    # a day with a mistake resets the run
+    monkeypatch.setenv("COACH_TODAY", "2026-11-12")
+    client.post("/api/block/done", json={"key": "new_words", "score": 4, "max": 6})
+    assert client.get("/api/bonus").get_json()["perfect_days"] == 0

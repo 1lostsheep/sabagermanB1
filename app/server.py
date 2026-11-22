@@ -235,7 +235,8 @@ def create_app(db_path=None, content_root=None):
         return jsonify(
             name=config.get("LEARNER_NAME", "Saba"), today=t.isoformat(), weekday=t.weekday(),
             placement=placement, plan_kind=plan["kind"] if plan else None, topic=plan.get("topic") if plan else None,
-            sittings=status, has_content=bool(content()["words"]), **progress_numbers())
+            sittings=status, has_content=bool(content()["words"]),
+            bonus_ready=bonus_info()[0]["bonus_ready"] if placement == "done" else False, **progress_numbers())
 
     @app.get("/api/topics")
     def topics():
@@ -280,6 +281,29 @@ def create_app(db_path=None, content_root=None):
         c.execute("UPDATE lesson_day SET done_json=?, seconds=seconds+? WHERE day=?", (json.dumps(done), seconds, t))
         c.commit()
         return jsonify(ok=True, sittings=sitting_status(plan, done), **progress_numbers())
+
+    def bonus_info():
+        """Bonus new words: after 3 study days in a row with every word right, once a day."""
+        rows = conn().execute("SELECT day, block, score, max FROM block_result").fetchall()
+        perfect = lesson_plan.perfect_days_in_a_row([(r["day"], r["block"], r["score"], r["max"]) for r in rows])
+        done_today = db.get_setting(conn(), "bonus_day") == today().isoformat()
+        plan, done, _ = get_or_build_plan(today())
+        introduced = {c.word_id for c in all_cards()}
+        reserved = [w for b in plan["blocks"] if b["type"] == "new_words" and b["key"] not in done
+                    for w in b.get("word_ids", [])]
+        words = lesson_plan.bonus_words(content(), introduced, reserved)
+        ready = perfect >= lesson_plan.PERFECT_DAYS_FOR_BONUS and not done_today and bool(words)
+        return {"perfect_days": perfect, "bonus_ready": ready, "bonus_done_today": done_today}, words
+
+    @app.get("/api/bonus")
+    def bonus():
+        info, words = bonus_info()
+        return jsonify(words=with_distractors(words) if info["bonus_ready"] else [], **info)
+
+    @app.post("/api/bonus/done")
+    def bonus_done():
+        db.set_setting(conn(), "bonus_day", today().isoformat())
+        return jsonify(ok=True)
 
     @app.post("/api/time")
     def add_time():
@@ -553,7 +577,7 @@ def create_app(db_path=None, content_root=None):
             recordings=[dict(r) for r in recs], writings=[dict(r) for r in notes],
             hint_flags=[dict(r) for r in flags], picture_flags=pic_flags, streak=streak.current_streak(active_days(), t),
             api_usage=usage.this_month(c, t), api_budget_eur=float(config.get("MONTHLY_BUDGET_EUR", 25)),
-            goal_minutes=goal_minutes())
+            goal_minutes=goal_minutes(), perfect_days=bonus_info()[0]["perfect_days"])
 
     @app.post("/api/paz/override")
     @paz_required

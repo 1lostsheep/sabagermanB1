@@ -52,5 +52,7 @@ export async function render(root) {
       }
     }
   }
+  const partsDone = !s.sittings || [1, 2].every((n) => !s.sittings[n] || !s.sittings[n].blocks || s.sittings[n].done >= s.sittings[n].blocks);
+  if (s.bonus_ready && partsDone) parts.push(button(S.bonusButton, () => go("practice"), "primary huge"));
   screen(root, hello, stats, goalBar(s.minutes_today, s.goal_minutes), ...parts, more);
 }

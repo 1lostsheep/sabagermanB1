@@ -38,6 +38,8 @@ export const S = {
   practiseMore: { icon: "🃏", en: "Practise my words", am: "ቃላቶቼን ልለማመድ" },
   goalLabel:    { icon: "⏱️", en: "minutes today", am: "የዛሬ ደቂቃዎች" },
   keepGoing:    { icon: "💪", en: "Keep going: {left} minutes to go", am: "ቀጥዪ፡ {left} ደቂቃ ቀርቷል" },
+  bonusIntro:   { icon: "🚀", en: "You know your words very well! Here are 5 new bonus words.", am: "ቃላቶችሽን በደንብ ታውቂያለሽ! 5 አዳዲስ ተጨማሪ ቃላት እነሆ።" },
+  bonusButton:  { icon: "🚀", en: "Bonus: 5 new words!", am: "ተጨማሪ፡ 5 አዳዲስ ቃላት!" },
   partsDone:    { icon: "👍", en: "Both parts are done! A little more practice for today's goal.", am: "ሁለቱም ክፍሎች ተጠናቀዋል! ለዛሬው ግብ ትንሽ ተጨማሪ ልምምድ።" },
   goalDone:     { icon: "🎯", en: "Today's goal done! Well done, {name}!", am: "የዛሬው ግብ ተሳክቷል! ጎበዝ {name}!" },
   weekTest:     { icon: "🏅", en: "Saturday mini test: the words of this week.", am: "የቅዳሜ ትንሽ ፈተና፡ የዚህ ሳምንት ቃላት።" },
