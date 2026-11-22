@@ -101,3 +101,60 @@ def test_bonus_words_skip_todays_planned_words():
     planned = ["w-s0", "w-s1", "w-s2", "w-s3", "w-s4"]
     assert lp.bonus_words(c, set(), reserved=planned) == ["w-s5", "w-s6"]
     assert lp.bonus_words(c, {f"w-s{i}" for i in range(7)}) == ["w-d0", "w-d1", "w-d2"]
+
+
+def test_saturday_test_uses_fresh_test_items_and_weekdays_never_do():
+    c = content()
+    c["listening"] += [{"id": "l-t-a2", "topic": "school", "level": "A2", "test": True},
+                       {"id": "l-t-b1", "topic": "school", "level": "B1", "test": True}]
+    c["reading"] += [{"id": "r-t-a2", "topic": "school", "level": "A2", "test": True}]
+    sat = MON + timedelta(days=5)
+    p = lp.build_day_plan(sat, c, set(), {}, 0, week_words=["w-s0"])
+    assert keys(p) == ["weekly_test", "test_listening_a2", "test_listening_b1", "test_reading_a2", "writing"]
+    for d in range(5):  # weekdays: never a test item
+        wk = lp.build_day_plan(MON + timedelta(days=d), c, set(), {"l-s": "x", "l-d": "x"}, 0)
+        assert all(b.get("item_id") not in ("l-t-a2", "l-t-b1", "r-t-a2") for b in wk["blocks"])
+
+
+def test_level_check_saturday():
+    p = lp.build_day_plan(MON + timedelta(days=5), content(), set(), {}, 3, level_check_due=True)
+    assert p["kind"] == "level_check" and keys(p) == ["level_check"]
+
+
+def week(day, words, lis, rea, wri, lis_b1=0.0):
+    rows = [(day, "weekly_test", None, words * 10, 10), (day, "writing", "b-x", wri * 4, 4),
+            (day, "test_listening_a2", "l-a", lis * 2, 2), (day, "test_reading_a2", "r-a", rea * 2, 2),
+            (day, "test_listening_b1", "l-b", lis_b1 * 2, 2)]
+    return rows
+
+
+def test_weekly_results_and_readiness():
+    items = {"l-a": {"level": "A2"}, "r-a": {"level": "A2"}, "l-b": {"level": "B1"}}
+    s1, s2, s3 = "2026-11-28", "2026-12-05", "2026-12-12"
+    rows = week(s1, 0.9, 1.0, 1.0, 1.0) + week(s2, 0.7, 1.0, 1.0, 1.0)
+    w = lp.weekly_results(rows, items)
+    assert [x["passed"] for x in w] == [True, False] and w[1]["missing"] == ["words"]
+    assert w[0]["listening_b1"] == 0.0
+    due, _ = lp.level_check_due(w, None, date(2026, 12, 6))
+    assert not due
+    rows += week(s3, 0.9, 1.0, 0.5 + 0.5, 1.0)
+    w = lp.weekly_results(rows, items)
+    due, _ = lp.level_check_due(w[1:], None, date(2026, 12, 13))      # s2 failed, s3 passed: not yet
+    assert not due
+    due, why = lp.level_check_due([w[0], w[2]], None, date(2026, 12, 13))
+    assert due and "two" in why
+
+
+def test_level_check_after_eight_weeks_anyway():
+    due, why = lp.level_check_due([], date(2026, 11, 16), date(2027, 1, 11))
+    assert due and "8 weeks" in why
+    assert not lp.level_check_due([], date(2026, 11, 16), date(2027, 1, 4))[0]
+
+
+def test_week_without_word_test_is_judged_on_what_was_tested():
+    rows = [("2026-11-28", "test_listening_a2", "l-a", 2, 2), ("2026-11-28", "test_reading_a2", "r-a", 2, 2),
+            ("2026-11-28", "writing", "b-x", 4, 4)]
+    w = lp.weekly_results(rows, {"l-a": {"level": "A2"}, "r-a": {"level": "A2"}})
+    assert w[0]["passed"] and w[0]["missing"] == []
+    only_words = lp.weekly_results([("2026-11-28", "weekly_test", None, 10, 10)], {})
+    assert not only_words[0]["passed"]          # listening/reading must be part of it

@@ -144,15 +144,17 @@ def main():
                 all_ids[item["id"]] = bid
 
     if not args.no_placement:
-        p = C.load_placement()
-        if p:
-            if not report("placement (JSON)", C.validate_placement(p, check_media=False)):
+        for version in C.placement_versions():      # v1 = placement test, lc1, lc2 ... = level tests
+            p = C.load_placement(version)
+            name = "placement" if version == "v1" else f"level test {version}"
+            if not report(f"{name} (JSON)", C.validate_placement(p, check_media=False)):
                 ok = False
-            else:
-                if not args.check:
-                    fetch_pictures(C.pictures_of_placement(p))
-                    render_audio(C.placement_audio_jobs(p), args.force, args.engine, "piper" if args.upgrade_piper else None)
-                ok &= report("placement (media)", C.validate_placement(p, check_media=True))
+                continue
+            if not args.check:
+                fetch_pictures(C.pictures_of_placement(p))
+                render_audio(C.placement_audio_jobs(p), args.force, args.engine,
+                             "piper" if args.upgrade_piper else None)
+            ok &= report(f"{name} (media)", C.validate_placement(p, check_media=True))
     sys.exit(0 if ok else 1)
 
 

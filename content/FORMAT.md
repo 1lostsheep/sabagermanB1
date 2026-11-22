@@ -81,6 +81,9 @@ content/media/audio/<batch_id>/<id>.ogg         rendered by tools/build_batch.py
 - `kind` is one of `announcement`, `phone_message`, `conversation` or `radio`.
 - Use 2–3 questions per item. It is rendered to `audio/<batch>/<id>.ogg`, with a short pause between lines.
 
+### Saturday test items
+Add `"test": true` to a listening or reading item to keep it for the **Saturday test** only (it never appears in a daily lesson). Each month needs about **4 A2 and 4 B1 listening items and 4 A2 and 4 B1 reading items** marked as tests. Make the B1 ones really B1 (longer, details, a reason or an inference).
+
 ## reading.json
 ```json
 [{
@@ -136,6 +139,9 @@ A model letter follows the **letter recipe**: greeting, reason, 4 points and clo
 ```json
 [{"id": "s-name", "topic": "about_me", "de": "Ich heiße Saba.", "en": "My name is Saba.", "hint_am": "..."}]
 ```
+
+## Level tests: placement/lc1, lc2, ...
+`content/placement/lc<n>/placement.json` has the same format as the placement test, with `"id": "levelcheck-<n>"` and **fresh questions** (A1/A2/B1 tagged). The app gives the n-th level test when the weekly tests say she is ready; if `lc<n>` doesn't exist it reuses the newest one, so always keep one unused level test ready.
 
 ## placement/v1/placement.json
 See the file itself. Its sections are `words`, `listening`, `reading`, `speaking` and `writing`. Audio goes to `audio/placement-v1/<id>.ogg`.

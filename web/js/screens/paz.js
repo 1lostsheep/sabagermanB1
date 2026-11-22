@@ -67,6 +67,30 @@ export async function render(root) {
       kpi(`${d.words_known} / ${d.words_total}`, `words known / met (of ${d.words_available} available)`),
       kpi(d.review_accuracy === null ? "–" : d.review_accuracy + "%", `flashcards right first time (${d.reviews} answers)`),
       kpi(d.letters_week, "letters practised")),
+    (() => {
+      const r = d.readiness, pct = (x) => (x === undefined ? "–" : Math.round(100 * x) + "%");
+      const LV = { below_a2: "below A2", a2: "A2", b1: "B1" };
+      const status = r.due
+        ? `✅ The next Saturday is a level test (${r.why}).`
+        : r.weeks.length
+          ? `Not yet. Last test still needs: ${(r.weeks[r.weeks.length - 1].missing || []).join(", ") || "one more pass in a row"}.`
+          : "No Saturday test yet since the last level test.";
+      return h("div", { class: "card" }, h("h2", {}, "Weekly tests → next level test"),
+        h("p", {}, h("b", {}, status)),
+        h("p", { class: "muted" }, "The app decides on its own: two Saturday tests in a row with words ≥85%, " +
+          "listening and reading ≥70% (A2 questions) and letter gap-fill ≥75% → the next Saturday is a level test. " +
+          "After 8 weeks it comes anyway. B1 columns show progress towards B1 (60%+ is a good sign)."),
+        r.weeks.length ? h("table", {},
+          h("tr", {}, ...["Saturday", "Words", "Listening A2", "B1", "Reading A2", "B1", "Letter", "Passed"].map((x) => h("th", {}, x))),
+          ...r.weeks.map((w) => h("tr", {}, h("td", {}, w.day), h("td", {}, pct(w.words)), h("td", {}, pct(w.listening)),
+            h("td", {}, pct(w.listening_b1)), h("td", {}, pct(w.reading)), h("td", {}, pct(w.reading_b1)),
+            h("td", {}, pct(w.writing)), h("td", {}, w.passed ? "✅" : "–")))) : null,
+        d.level_history.length ? h("div", {}, h("h3", {}, "Levels over time"), h("table", {},
+          h("tr", {}, ...["Date", "Test", "Speaking", "Writing", "Listen+Read", "Vocabulary"].map((x) => h("th", {}, x))),
+          ...d.level_history.map((x) => h("tr", {}, h("td", {}, x.finished), h("td", {}, x.kind === "placement" ? "Placement" : "Level test"),
+            ...["speaking", "writing", "listening_reading", "vocabulary"].map((a) => h("td", {}, LV[x.levels[a]] || "–")))))) : null,
+        h("p", { class: "muted" }, "Speaking is self-rated until the AI speaking partner (Phase 2) can measure it."));
+    })(),
     h("div", { class: "card" }, h("h2", {}, "Minutes per day"),
       h("table", {}, ...d.days.map((x) => h("tr", {},
         h("td", { style: "width:110px" }, new Date(x.day + "T12:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })),

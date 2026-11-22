@@ -30,8 +30,10 @@ export async function render(root, params) {
   const sitting = Number(params[0] || 1);
   const today = await api.get("/api/today");
   const todo = today.blocks.filter((b) => b.sitting === sitting && !b.done);
+  if (todo.some((b) => b.type === "level_check")) return go("levelcheck");
   for (const block of todo) {
-    const intro = BLOCK_INTRO[block.type];
+    const base = BLOCK_INTRO[block.type];
+    const intro = block.test ? { ...base, en: "🏅 Test: " + base.en } : base;
     await celebrate(root, intro, {}, 1300);
     const mod = await BLOCKS[block.type]();
     const t0 = Date.now();

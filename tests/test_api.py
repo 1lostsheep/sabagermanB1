@@ -182,3 +182,30 @@ def test_bonus_words_after_three_perfect_days(client, monkeypatch):
     monkeypatch.setenv("COACH_TODAY", "2026-11-12")
     client.post("/api/block/done", json={"key": "new_words", "score": 4, "max": 6})
     assert client.get("/api/bonus").get_json()["perfect_days"] == 0
+
+
+def test_weekly_tests_decide_the_level_test(client, monkeypatch):
+    finish_placement(client)                                   # placement on Mon 9 Nov
+    for sat in ("2026-11-14", "2026-11-21"):                   # two Saturday tests, both passed
+        monkeypatch.setenv("COACH_TODAY", sat)
+        plan = client.get("/api/today").get_json()
+        for b in plan["blocks"]:
+            client.post("/api/block/done", json={"key": b["key"], "score": 10, "max": 10,
+                                                "content_id": b.get("item_id")})
+    monkeypatch.setenv("COACH_TODAY", "2026-11-21")
+    client.post("/api/paz/login", json={"pin": "4321"})
+    r = client.get("/api/paz/summary").get_json()["readiness"]
+    assert r["due"] and len(r["weeks"]) == 2 and all(w["passed"] for w in r["weeks"])
+    monkeypatch.setenv("COACH_TODAY", "2026-11-28")            # next Saturday: level test
+    assert client.get("/api/state").get_json()["plan_kind"] == "level_check"
+    t = client.get("/api/placement?kind=levelcheck").get_json()
+    assert t["test"]["id"] == "levelcheck-1"
+    client.post("/api/placement/answer?kind=levelcheck", json={"item_id": "lc1-w01", "section": "words",
+                                                               "level": "A1", "answer": 0, "correct": True})
+    res = client.post("/api/placement/finish?kind=levelcheck", json={"ratings": [], "note": "", "seconds": 1800}).get_json()
+    assert res["ok"]
+    s = client.get("/api/state").get_json()
+    assert s["level_test"] is None and s["minutes_today"] == 30
+    d = client.get("/api/paz/summary").get_json()
+    assert [x["kind"] for x in d["level_history"]] == ["placement", "levelcheck"]
+    assert d["readiness"]["due"] is False and d["readiness"]["weeks"] == []   # counting starts again

@@ -29,6 +29,7 @@ A local German-learning app for **Saba**, so she passes the **DTZ at B1**. Paz b
 - The engines are in `tools/tts.py`; `tools/voice_samples.py` lets Saba compare voices.
 - Content is written by **Claude Code** through `/new-month`, then validated and rendered by `tools/build_batch.py`. It does not go through the API.
 - Pictures are **ARASAAC** pictograms (free, CC BY-NC-SA, made for language learners; Paz's choice on 10 Nov 2026), written as `"picture": "arasaac:<id>"`. Find ids with `.venv/bin/python tools/arasaac.py <German word>` and **look at the candidates** before choosing; prefer colourful pictures that show the situation. OpenMoji hexcodes still work as a fallback. Keep `LICENSES.md` up to date whenever a new media source is added.
+- **Weekly tests decide when she is ready for a level test (Paz, 22 Nov 2026), not Paz.** Saturday = test: words of the week, 2 fresh listening + 2 fresh reading items marked `"test": true` (one A2, one B1 each, never used in lessons) and a letter gap-fill. Two Saturdays in a row with words ≥85%, listening/reading A2 ≥70%, letter ≥75% (areas not tested that week are skipped) → the next Saturday is automatically a **level test** (`content/placement/lc<n>/`, same format as the placement test, fresh questions). After 8 weeks without one it comes anyway. Rules in `app/lesson_plan.py` (`weekly_results`, `level_check_due`).
 - Saba (and Paz) can flag a picture as "not clear" with the 🚩 under it. Flags show on Paz's page. `/new-month` replaces flagged pictures.
 
 ## Design rules for Saba (most important)

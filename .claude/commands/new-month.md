@@ -36,7 +36,9 @@ You are preparing a new monthly content batch for Saba's German B1 Coach. Argume
   - **about 12 reading texts**;
   - **about 12 model letters**: writing and reading alternate days;
   - **about 24 real-life tasks**, mixing `read_note`, `choose_reply` and `fill_form`;
-  - **about 8 speaking phrases**.
+  - **about 8 speaking phrases**;
+  - **Saturday test items** (`"test": true`): 4 A2 + 4 B1 listening and 4 A2 + 4 B1 reading, fresh and never used in lessons;
+  - **a new level test** `content/placement/lc<n>/` if the next one doesn't exist yet (check the `assessment` table: count of finished `levelcheck` + 1).
 - Topics come from Saba's real life in Mönchengladbach: school letters for the children, doctor, Jobcenter, landlord, shopping and neighbours. Later months add work, authorities (Ämter), transport and leisure. Move from A1–A2 towards B1 month by month, depending on her levels.
 - DTZ focus: Speaking B1 and Writing B1 (letter recipe), with Listening and Reading at least A2. Exam-style formats are:
   - announcements, phone messages and radio for listening;

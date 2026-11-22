@@ -32,16 +32,23 @@ function pauseButton() {
   return h("button", { class: "btn", onclick: () => { stopAll(); go(""); } }, S.placementPause.icon + " " + S.placementPause.en);
 }
 
+// The same screen runs the first placement test (#/placement) and the level tests (#/levelcheck).
+let KIND = "placement";
+const q = () => `?kind=${KIND}`;
+
 export async function render(root) {
-  const data = await api.get("/api/placement" + (location.hash.includes("restart") ? "?restart=1" : ""));
+  KIND = location.hash.startsWith("#/levelcheck") ? "levelcheck" : "placement";
+  const started = Date.now();
+  const data = await api.get("/api/placement" + q() + (location.hash.includes("restart") ? "&restart=1" : ""));
   if (data.done) return go("");
   const test = data.test;
   const prog = Object.assign({ section: 0, item: 0, ratings: [] }, data.progress);
-  const save = () => api.post("/api/placement/progress", prog).catch(() => {});
+  const save = () => api.post("/api/placement/progress" + q(), prog).catch(() => {});
 
   if (prog.section === 0 && prog.item === 0) {
     await new Promise((resolve) => screen(root,
-      h("div", { class: "big-ico center" }, "🧭"), say(S.placementIntro),
+      h("div", { class: "big-ico center" }, KIND === "levelcheck" ? "🏅" : "🧭"),
+      say(KIND === "levelcheck" ? S.levelTestIntro : S.placementIntro),
       say({ icon: "⏱️", en: "It takes about 45 minutes. You can stop and come back.", am: "45 ደቂቃ ያህል ይወስዳል። ማቆም እና መመለስ ትችያለሽ።" }),
       button(S.start, resolve, "primary huge")));
   }
@@ -61,8 +68,9 @@ export async function render(root) {
     else if (sec.id === "speaking") await speaking(root, sec, prog, save);
     else if (sec.id === "writing") {
       const note = await writing(root, sec);
-      await api.post("/api/placement/finish", { ratings: prog.ratings, note });
-      await celebrate(root, S.placementDone, {}, 2500);
+      await api.post("/api/placement/finish" + q(), {
+        ratings: prog.ratings, note, seconds: Math.round((Date.now() - started) / 1000) });
+      await celebrate(root, KIND === "levelcheck" ? S.levelTestDone : S.placementDone, {}, 2500);
       await refreshCounters();
       return go("");
     }
@@ -73,7 +81,7 @@ export async function render(root) {
 }
 
 async function answer(item_id, section, level, chosen, right, prog) {
-  await api.post("/api/placement/answer", {
+  await api.post("/api/placement/answer" + q(), {
     item_id, section, level, answer: chosen, correct: chosen === right, progress: prog,
   });
 }
@@ -174,7 +182,7 @@ async function record(root, sec) {
         const fd = new FormData();
         fd.append("audio", new Blob(chunks, { type: rec.mimeType || "audio/webm" }), "about-me.webm");
         fd.append("prompt_id", "about_me");
-        try { await api.post("/api/placement/recording", fd); } catch {}
+        try { await api.post("/api/placement/recording" + q(), fd); } catch {}
         await celebrate(root, S.recorded, {}, 1200);
         resolve();
       };

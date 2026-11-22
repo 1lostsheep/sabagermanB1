@@ -1,0 +1,603 @@
+{
+ "id": "levelcheck-1",
+ "schema_version": 1,
+ "minutes": 45,
+ "sections": [
+  {
+   "id": "words",
+   "area": "vocabulary",
+   "items": [
+    {
+     "id": "lc1-w01",
+     "level": "A1",
+     "de": "die Apotheke",
+     "options": [
+      "arasaac:3313",
+      "arasaac:28339",
+      "arasaac:9874",
+      "arasaac:3406"
+     ],
+     "answer": 0
+    },
+    {
+     "id": "lc1-w02",
+     "level": "A1",
+     "de": "das Krankenhaus",
+     "options": [
+      "arasaac:2282",
+      "arasaac:3116",
+      "arasaac:4662",
+      "arasaac:16169"
+     ],
+     "answer": 1
+    },
+    {
+     "id": "lc1-w03",
+     "level": "A1",
+     "de": "der Hund",
+     "options": [
+      "arasaac:28753",
+      "arasaac:2502",
+      "arasaac:7202",
+      "arasaac:2282"
+     ],
+     "answer": 2
+    },
+    {
+     "id": "lc1-w04",
+     "level": "A1",
+     "de": "das Obst",
+     "options": [
+      "arasaac:2293",
+      "arasaac:7099",
+      "arasaac:2359",
+      "arasaac:28339"
+     ],
+     "answer": 3
+    },
+    {
+     "id": "lc1-w05",
+     "level": "A1",
+     "de": "das Geld",
+     "options": [
+      "arasaac:4630",
+      "arasaac:2467",
+      "arasaac:3288",
+      "arasaac:24633"
+     ],
+     "answer": 0
+    },
+    {
+     "id": "lc1-w06",
+     "level": "A1",
+     "de": "die Wohnung",
+     "options": [
+      "arasaac:4662",
+      "arasaac:8491",
+      "arasaac:2316",
+      "arasaac:2467"
+     ],
+     "answer": 1
+    },
+    {
+     "id": "lc1-w07",
+     "level": "A1",
+     "de": "der Kuchen",
+     "options": [
+      "arasaac:21589",
+      "arasaac:3288",
+      "arasaac:2502",
+      "arasaac:2282"
+     ],
+     "answer": 2
+    },
+    {
+     "id": "lc1-w08",
+     "level": "A1",
+     "de": "die Tüte",
+     "options": [
+      "arasaac:21557",
+      "arasaac:8012",
+      "arasaac:2445",
+      "arasaac:23849"
+     ],
+     "answer": 3
+    },
+    {
+     "id": "lc1-w09",
+     "level": "A2",
+     "de": "der Husten",
+     "options": [
+      "arasaac:3406",
+      "arasaac:2282",
+      "arasaac:21557",
+      "arasaac:23849"
+     ],
+     "answer": 0
+    },
+    {
+     "id": "lc1-w10",
+     "level": "A2",
+     "de": "das Wartezimmer",
+     "options": [
+      "arasaac:2282",
+      "arasaac:24633",
+      "arasaac:2445",
+      "arasaac:2359"
+     ],
+     "answer": 1
+    },
+    {
+     "id": "lc1-w11",
+     "level": "A2",
+     "de": "die Heizung",
+     "options": [
+      "arasaac:21589",
+      "arasaac:32388",
+      "arasaac:3288",
+      "arasaac:3313"
+     ],
+     "answer": 2
+    },
+    {
+     "id": "lc1-w12",
+     "level": "A2",
+     "de": "der Keller",
+     "options": [
+      "arasaac:3406",
+      "arasaac:9874",
+      "arasaac:16169",
+      "arasaac:8223"
+     ],
+     "answer": 3
+    },
+    {
+     "id": "lc1-w13",
+     "level": "A2",
+     "de": "das Formular",
+     "options": [
+      "arasaac:39176",
+      "arasaac:8012",
+      "arasaac:21557",
+      "arasaac:3116"
+     ],
+     "answer": 0
+    },
+    {
+     "id": "lc1-w14",
+     "level": "A2",
+     "de": "die Kasse",
+     "options": [
+      "arasaac:21589",
+      "arasaac:3001",
+      "arasaac:8254",
+      "arasaac:28753"
+     ],
+     "answer": 1
+    },
+    {
+     "id": "lc1-w15",
+     "level": "A2",
+     "de": "der Lärm",
+     "options": [
+      "arasaac:21557",
+      "arasaac:30608",
+      "arasaac:24832",
+      "arasaac:8491"
+     ],
+     "answer": 2
+    },
+    {
+     "id": "lc1-w16",
+     "level": "A2",
+     "de": "der Briefkasten",
+     "options": [
+      "arasaac:28753",
+      "arasaac:21589",
+      "arasaac:4662",
+      "arasaac:2293"
+     ],
+     "answer": 3
+    },
+    {
+     "id": "lc1-w17",
+     "level": "B1",
+     "de": "die Frist",
+     "options": [
+      "arasaac:22631",
+      "arasaac:21557",
+      "arasaac:2282",
+      "arasaac:7099"
+     ],
+     "answer": 0
+    },
+    {
+     "id": "lc1-w18",
+     "level": "B1",
+     "de": "der Nachweis",
+     "options": [
+      "arasaac:3001",
+      "arasaac:16169",
+      "arasaac:22631",
+      "arasaac:24633"
+     ],
+     "answer": 1
+    },
+    {
+     "id": "lc1-w19",
+     "level": "B1",
+     "de": "kündigen",
+     "options": [
+      "arasaac:7202",
+      "arasaac:8223",
+      "arasaac:21589",
+      "arasaac:8491"
+     ],
+     "answer": 2
+    },
+    {
+     "id": "lc1-w20",
+     "level": "B1",
+     "de": "der Mietvertrag",
+     "options": [
+      "arasaac:3116",
+      "arasaac:2316",
+      "arasaac:8254",
+      "arasaac:21557"
+     ],
+     "answer": 3
+    }
+   ]
+  },
+  {
+   "id": "listening",
+   "area": "listening",
+   "items": [
+    {
+     "id": "lc1-l01",
+     "level": "A1",
+     "kind": "announcement",
+     "lines": [
+      {
+       "speaker": "f",
+       "de": "Der Supermarkt schließt heute schon um achtzehn Uhr. Morgen sind wir wieder ab acht Uhr für Sie da."
+      }
+     ],
+     "questions": [
+      {
+       "q_de": "Wann schließt der Supermarkt heute?",
+       "q_en": "When does the supermarket close today?",
+       "options": [
+        "Um 8 Uhr",
+        "Um 18 Uhr",
+        "Um 20 Uhr"
+       ],
+       "answer": 1
+      }
+     ]
+    },
+    {
+     "id": "lc1-l02",
+     "level": "A1",
+     "kind": "conversation",
+     "lines": [
+      {
+       "speaker": "m",
+       "de": "Wo ist die Apotheke, bitte?"
+      },
+      {
+       "speaker": "f",
+       "de": "Gehen Sie geradeaus. Die Apotheke ist neben der Bank."
+      }
+     ],
+     "questions": [
+      {
+       "q_de": "Wo ist die Apotheke?",
+       "q_en": "Where is the pharmacy?",
+       "options": [
+        "Neben der Bank",
+        "Neben der Schule",
+        "Hinter dem Bahnhof"
+       ],
+       "answer": 0
+      }
+     ]
+    },
+    {
+     "id": "lc1-l03",
+     "level": "A2",
+     "kind": "phone_message",
+     "lines": [
+      {
+       "speaker": "f",
+       "de": "Hallo Saba, hier ist Lina. Ich kann heute leider nicht zum Kaffee kommen, meine Tochter ist krank. Geht es vielleicht am Freitag um drei? Ruf mich bitte an."
+      }
+     ],
+     "questions": [
+      {
+       "q_de": "Warum kommt Lina nicht?",
+       "q_en": "Why isn't Lina coming?",
+       "options": [
+        "Sie muss arbeiten.",
+        "Ihre Tochter ist krank.",
+        "Sie hat keine Zeit."
+       ],
+       "answer": 1
+      }
+     ]
+    },
+    {
+     "id": "lc1-l04",
+     "level": "A2",
+     "kind": "phone_message",
+     "lines": [
+      {
+       "speaker": "m",
+       "de": "Guten Tag, hier ist das Jobcenter. Ihr Antrag ist fast fertig. Es fehlt nur noch eine Kopie von Ihrem Mietvertrag. Bitte schicken Sie sie bis Ende der Woche."
+      }
+     ],
+     "questions": [
+      {
+       "q_de": "Was fehlt noch?",
+       "q_en": "What is still missing?",
+       "options": [
+        "Ein Foto",
+        "Eine Kopie vom Mietvertrag",
+        "Die Unterschrift"
+       ],
+       "answer": 1
+      }
+     ]
+    },
+    {
+     "id": "lc1-l05",
+     "level": "B1",
+     "kind": "radio",
+     "lines": [
+      {
+       "speaker": "m",
+       "de": "Wegen Bauarbeiten fährt die Buslinie siebzehn ab Montag drei Wochen lang nicht über den Marktplatz. Fahrgäste steigen bitte an der Haltestelle Rathaus ein. Dort gibt es auch einen Ersatzfahrplan."
+      }
+     ],
+     "questions": [
+      {
+       "q_de": "Wo steigen die Fahrgäste ein?",
+       "q_en": "Where do passengers get on?",
+       "options": [
+        "Am Marktplatz",
+        "An der Haltestelle Rathaus",
+        "Am Bahnhof"
+       ],
+       "answer": 1
+      }
+     ]
+    },
+    {
+     "id": "lc1-l06",
+     "level": "B1",
+     "kind": "conversation",
+     "lines": [
+      {
+       "speaker": "f",
+       "de": "Frau Becker, Amariam war gestern nicht in der Schule. Sie hatte einen Termin beim Zahnarzt."
+      },
+      {
+       "speaker": "m",
+       "de": "Danke, Frau Schmitz. Dann brauche ich bitte eine schriftliche Entschuldigung. Die Mathearbeit kann sie nächste Woche nachschreiben."
+      }
+     ],
+     "questions": [
+      {
+       "q_de": "Was braucht der Lehrer?",
+       "q_en": "What does the teacher need?",
+       "options": [
+        "Einen Anruf",
+        "Eine schriftliche Entschuldigung",
+        "Ein Rezept"
+       ],
+       "answer": 1
+      },
+      {
+       "q_de": "Was passiert mit der Mathearbeit?",
+       "q_en": "What happens with the maths test?",
+       "options": [
+        "Amariam schreibt sie später.",
+        "Sie fällt aus.",
+        "Sie zählt nicht."
+       ],
+       "answer": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "reading",
+   "area": "reading",
+   "items": [
+    {
+     "id": "lc1-r01",
+     "level": "A1",
+     "kind": "sign",
+     "title_de": "Bäckerei Klein",
+     "text_de": "Montag bis Samstag: 6 – 18 Uhr\nSonntag: 8 – 11 Uhr",
+     "questions": [
+      {
+       "q_de": "Ist die Bäckerei am Sonntag offen?",
+       "q_en": "Is the bakery open on Sunday?",
+       "options": [
+        "Ja, von 8 bis 11 Uhr",
+        "Nein",
+        "Ja, den ganzen Tag"
+       ],
+       "answer": 0
+      }
+     ]
+    },
+    {
+     "id": "lc1-r02",
+     "level": "A1",
+     "kind": "message",
+     "title_de": "SMS von Phillip",
+     "text_de": "Mama, ich komme heute später nach Hause. Ich spiele nach der Schule Fußball. Um 18 Uhr bin ich da.",
+     "questions": [
+      {
+       "q_de": "Wann kommt Phillip nach Hause?",
+       "q_en": "When does Phillip come home?",
+       "options": [
+        "Um 16 Uhr",
+        "Um 18 Uhr",
+        "Nach dem Essen"
+       ],
+       "answer": 1
+      }
+     ]
+    },
+    {
+     "id": "lc1-r03",
+     "level": "A2",
+     "kind": "notice",
+     "title_de": "Information der Hausverwaltung",
+     "text_de": "Am Dienstag kommt der Schornsteinfeger.\nBitte sind Sie zwischen 9 und 12 Uhr zu Hause.\nWenn das nicht geht, rufen Sie uns bitte bis Montag an.",
+     "questions": [
+      {
+       "q_de": "Was sollen die Mieter am Dienstag machen?",
+       "q_en": "What should tenants do on Tuesday?",
+       "options": [
+        "Zu Hause sein",
+        "Den Keller aufräumen",
+        "Die Miete bezahlen"
+       ],
+       "answer": 0
+      }
+     ]
+    },
+    {
+     "id": "lc1-r04",
+     "level": "A2",
+     "kind": "ad",
+     "title_de": "Kleinanzeige",
+     "text_de": "Verkaufe Kinderfahrrad, blau, 24 Zoll, wenig benutzt. 60 Euro. Abholung in Rheydt. Tel. 0157 223344",
+     "questions": [
+      {
+       "q_de": "Was kostet das Fahrrad?",
+       "q_en": "How much is the bike?",
+       "options": [
+        "24 Euro",
+        "60 Euro",
+        "Es ist kostenlos"
+       ],
+       "answer": 1
+      }
+     ]
+    },
+    {
+     "id": "lc1-r05",
+     "level": "B1",
+     "kind": "letter",
+     "title_de": "Ihre Stromabrechnung",
+     "text_de": "Sehr geehrte Kundin,\nIhr Verbrauch war im letzten Jahr niedriger als erwartet. Sie bekommen deshalb 85 Euro zurück. Wir überweisen das Geld in den nächsten zwei Wochen auf Ihr Konto. Ihr monatlicher Abschlag sinkt ab Januar von 70 auf 62 Euro.",
+     "questions": [
+      {
+       "q_de": "Warum bekommt Frau Schmitz Geld zurück?",
+       "q_en": "Why does Mrs Schmitz get money back?",
+       "options": [
+        "Sie hat weniger Strom verbraucht.",
+        "Der Strom war kaputt.",
+        "Sie ist umgezogen."
+       ],
+       "answer": 0
+      },
+      {
+       "q_de": "Wie viel zahlt sie ab Januar jeden Monat?",
+       "q_en": "How much does she pay each month from January?",
+       "options": [
+        "70 Euro",
+        "62 Euro",
+        "85 Euro"
+       ],
+       "answer": 1
+      }
+     ]
+    },
+    {
+     "id": "lc1-r06",
+     "level": "B1",
+     "kind": "notice",
+     "title_de": "Volkshochschule – Prüfung DTZ",
+     "text_de": "Die Prüfung findet am 12. März statt. Bitte bringen Sie Ihren Ausweis mit und seien Sie um 8:30 Uhr da. Wer zu spät kommt, kann nicht teilnehmen. Handys müssen während der Prüfung ausgeschaltet sein.",
+     "questions": [
+      {
+       "q_de": "Was passiert, wenn man zu spät kommt?",
+       "q_en": "What happens if you are late?",
+       "options": [
+        "Man wartet kurz.",
+        "Man darf nicht mitmachen.",
+        "Man zahlt mehr."
+       ],
+       "answer": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "speaking",
+   "area": "speaking",
+   "prompt_de": "Erzählen Sie: Was machen Sie an einem normalen Tag?",
+   "can_do": [
+    {
+     "id": "lc1-s01",
+     "level": "A2",
+     "en": "I can talk about my day.",
+     "hint_am": "ስለ ቀኔ መናገር እችላለሁ።",
+     "example_de": "Am Morgen bringe ich Amariam zur Schule. Dann lerne ich Deutsch."
+    },
+    {
+     "id": "lc1-s02",
+     "level": "A2",
+     "en": "I can make an appointment on the phone.",
+     "hint_am": "በስልክ ቀጠሮ መያዝ እችላለሁ።",
+     "example_de": "Guten Tag, ich brauche bitte einen Termin. Geht es am Montag?"
+    },
+    {
+     "id": "lc1-s03",
+     "level": "A2",
+     "en": "I can say what is broken in my flat.",
+     "hint_am": "በቤቴ ውስጥ የተበላሸውን መናገር እችላለሁ።",
+     "example_de": "Die Heizung im Wohnzimmer ist kaputt. Es ist sehr kalt."
+    },
+    {
+     "id": "lc1-s04",
+     "level": "B1",
+     "en": "I can describe a picture and say what I think.",
+     "hint_am": "ስዕልን መግለጽ እና ሀሳቤን መናገር እችላለሁ።",
+     "example_de": "Auf dem Bild sehe ich einen Markt. Ich finde Märkte schön, weil das Obst frisch ist."
+    },
+    {
+     "id": "lc1-s05",
+     "level": "B1",
+     "en": "I can plan a party with a neighbour.",
+     "hint_am": "ከጎረቤት ጋር ድግስ ማቀድ እችላለሁ።",
+     "example_de": "Wollen wir das Fest im Garten machen? Ich backe einen Kuchen, und du bringst die Getränke mit."
+    }
+   ]
+  },
+  {
+   "id": "writing",
+   "area": "writing",
+   "task_en": "The heating in your flat is broken. Write a short message to your landlord, Mr Wolf. Write 3 or 4 sentences.",
+   "task_de": "Die Heizung in Ihrer Wohnung ist kaputt. Schreiben Sie eine kurze Nachricht an Ihren Vermieter, Herrn Wolf.",
+   "hint_am": "በቤትሽ ያለው ማሞቂያ ተበላሽቷል። ለአከራይሽ ለአቶ ቮልፍ አጭር መልእክት ጻፊ። 3 ወይም 4 ዓረፍተ ነገሮች ጻፊ።",
+   "keywords": [
+    "Heizung",
+    "kaputt",
+    "kalt",
+    "Techniker",
+    "kommen",
+    "bitte",
+    "seit"
+   ]
+  }
+ ]
+}

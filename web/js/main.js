@@ -6,6 +6,7 @@ import { ctx, updateCounters } from "./ui.js";
 const routes = {
   "": () => import("./screens/home.js"),
   placement: () => import("./screens/placement.js"),
+  levelcheck: () => import("./screens/placement.js"),
   lesson: () => import("./screens/lesson.js"),
   practice: () => import("./screens/practice.js"),
   progress: () => import("./screens/progress.js"),

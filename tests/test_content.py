@@ -91,6 +91,5 @@ def test_shipped_content_is_valid():
     """Every committed batch and the placement test must pass, including media."""
     for bid in C.batch_ids():
         assert C.validate_batch(C.load_batch(bid)) == [], bid
-    p = C.load_placement()
-    if p:
-        assert C.validate_placement(p) == []
+    for version in C.placement_versions():      # placement test and level tests
+        assert C.validate_placement(C.load_placement(version)) == [], version

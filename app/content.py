@@ -66,6 +66,27 @@ def load_placement(version: str = "v1", root: Path = PLACEMENT) -> dict:
     return _read(root / version / "placement.json", {})
 
 
+def placement_versions(root: Path = PLACEMENT) -> list[str]:
+    """v1 = the placement test; lc1, lc2, ... = level tests (fresh questions each time)."""
+    return sorted(p.name for p in root.iterdir() if (p / "placement.json").exists()) if root.exists() else []
+
+
+def level_test_version(number: int, root: Path = PLACEMENT) -> str | None:
+    """Content for the n-th level test: lc<n>, or the newest one there is, or the placement test."""
+    lcs = sorted((v for v in placement_versions(root) if v.startswith("lc")), key=lambda v: int(v[2:]))
+    if not lcs:
+        return "v1" if (root / "v1" / "placement.json").exists() else None
+    wanted = f"lc{number}"
+    return wanted if wanted in lcs else lcs[-1]
+
+
+def version_of(test_id: str) -> str:
+    """'placement-v1' -> 'v1', 'levelcheck-2' -> 'lc2'."""
+    if test_id.startswith("levelcheck-"):
+        return "lc" + test_id.split("-", 1)[1]
+    return test_id.split("-", 1)[1] if "-" in test_id else test_id
+
+
 # ---------- media paths (derived, never stored in JSON) ----------
 
 def audio_rel(batch: str, item_id: str, suffix: str = "") -> str:

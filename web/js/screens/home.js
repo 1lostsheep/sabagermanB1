@@ -26,6 +26,15 @@ export async function render(root) {
     return;
   }
   const parts = [];
+  if (s.plan_kind === "level_check" || s.level_test === "in_progress") {
+    // the weekly tests decided she is ready: today is a level test
+    const lcDone = s.sittings && s.sittings[1] && s.sittings[1].done >= s.sittings[1].blocks && s.level_test !== "in_progress";
+    if (!lcDone) {
+      screen(root, hello, stats, goalBar(s.minutes_today, s.goal_minutes), say(S.levelTestIntro),
+        button(s.level_test === "in_progress" ? S.levelTestGoOn : S.levelTestStart, () => go("levelcheck"), "primary huge"));
+      return;
+    }
+  }
   if (s.plan_kind === "rest") {
     parts.push(say(S.restDay));
     if (s.sittings[1].blocks && s.sittings[1].done < s.sittings[1].blocks)

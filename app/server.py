@@ -27,7 +27,11 @@ def today() -> date:
 
 
 def now_iso() -> str:
-    return datetime.now().isoformat(timespec="seconds")
+    """Timestamp. With COACH_TODAY (testing) the date part follows the faked day."""
+    now = datetime.now()
+    if os.environ.get("COACH_TODAY"):
+        now = datetime.combine(today(), now.time())
+    return now.isoformat(timespec="seconds")
 
 
 def _card_from_row(r) -> srs.Card:
@@ -154,8 +158,10 @@ def create_app(db_path=None, content_root=None):
         cards = all_cards()
         introduced = {c.word_id: c.introduced_on for c in cards}
         due = len(srs.review_queue(cards, day))
+        check_due = day.weekday() == lesson_plan.SATURDAY and readiness(day)["due"]
         plan = lesson_plan.build_day_plan(day, content(), set(introduced), used_map(), due,
-                                          lesson_plan.words_of_last_week(introduced, day))
+                                          lesson_plan.words_of_last_week(introduced, day),
+                                          level_check_due=check_due)
         conn().execute("INSERT INTO lesson_day (day, plan_json) VALUES (?, ?)", (day.isoformat(), json.dumps(plan)))
         conn().commit()
         return plan, [], 0
@@ -167,8 +173,26 @@ def create_app(db_path=None, content_root=None):
             out[s] = {"blocks": len(keys), "done": sum(1 for k in keys if k in done)}
         return out
 
-    def placement_row():
-        return conn().execute("SELECT * FROM assessment WHERE kind='placement' ORDER BY id DESC LIMIT 1").fetchone()
+    def placement_row(kind="placement"):
+        return conn().execute("SELECT * FROM assessment WHERE kind=? ORDER BY id DESC LIMIT 1", (kind,)).fetchone()
+
+    def last_level_test():
+        """The newest finished placement test or level test."""
+        return conn().execute("SELECT * FROM assessment WHERE finished_at IS NOT NULL "
+                              "ORDER BY finished_at DESC LIMIT 1").fetchone()
+
+    def readiness(day=None):
+        """Weekly Saturday tests since the last level test decide when the next one is due."""
+        day = day or today()
+        last = last_level_test()
+        since = date.fromisoformat(last["finished_at"][:10]) if last else None
+        rows = conn().execute("SELECT day, block, content_id, score, max FROM block_result "
+                              "WHERE day > ? ORDER BY day", ((since or date.min).isoformat(),)).fetchall()
+        rows = [(r["day"], r["block"], r["content_id"], r["score"], r["max"]) for r in rows
+                if date.fromisoformat(r["day"]).weekday() == lesson_plan.SATURDAY]
+        weeks = lesson_plan.weekly_results(rows, content()["by_id"])
+        due, why = lesson_plan.level_check_due(weeks, since, day)
+        return {"weeks": weeks, "due": due, "why": why, "since": since.isoformat() if since else None}
 
     def progress_numbers():
         cards = all_cards()
@@ -222,6 +246,10 @@ def create_app(db_path=None, content_root=None):
 
     # ---------------- Saba's API ----------------
 
+    def level_test_status():
+        lc = placement_row("levelcheck")
+        return "in_progress" if lc and not lc["finished_at"] else None
+
     @app.get("/api/state")
     def state():
         t = today()
@@ -236,7 +264,8 @@ def create_app(db_path=None, content_root=None):
             name=config.get("LEARNER_NAME", "Saba"), today=t.isoformat(), weekday=t.weekday(),
             placement=placement, plan_kind=plan["kind"] if plan else None, topic=plan.get("topic") if plan else None,
             sittings=status, has_content=bool(content()["words"]),
-            bonus_ready=bonus_info()[0]["bonus_ready"] if placement == "done" else False, **progress_numbers())
+            bonus_ready=bonus_info()[0]["bonus_ready"] if placement == "done" else False,
+            level_test=level_test_status(), **progress_numbers())
 
     @app.get("/api/topics")
     def topics():
@@ -399,7 +428,8 @@ def create_app(db_path=None, content_root=None):
     def pictures_in_use():
         cont = content()
         used = {"/media/" + C.picture_rel(w["picture"]) for w in cont["words"] if w.get("picture")}
-        used |= {"/media/" + C.picture_rel(c) for c in C.pictures_of_placement(C.load_placement())}
+        for v in C.placement_versions():
+            used |= {"/media/" + C.picture_rel(c) for c in C.pictures_of_placement(C.load_placement(v))}
         return used
 
     @app.get("/api/progress")
@@ -412,20 +442,33 @@ def create_app(db_path=None, content_root=None):
 
     # ---------------- placement ----------------
 
+    def test_kind():
+        kind = request.args.get("kind", "placement")
+        if kind not in ("placement", "levelcheck"):
+            abort(400)
+        return kind
+
     @app.get("/api/placement")
     def placement_get():
-        p = C.load_placement()
-        if not p:
-            abort(404, "no placement test")
-        row = placement_row()
+        kind = test_kind()
+        row = placement_row(kind)
         if not row or row["finished_at"]:
-            if row and row["finished_at"] and request.args.get("restart") != "1":
+            if kind == "placement" and row and request.args.get("restart") != "1":
                 return jsonify(done=True, levels=json.loads(row["levels_json"] or "{}"))
-            cur = conn().execute("INSERT INTO assessment (kind, content_id, started_at) VALUES ('placement', ?, ?)",
-                                 (p["id"], now_iso()))
+            if kind == "levelcheck":
+                n = conn().execute("SELECT COUNT(*) n FROM assessment WHERE kind='levelcheck' "
+                                   "AND finished_at IS NOT NULL").fetchone()["n"] + 1
+                version = C.level_test_version(n)
+            else:
+                version = "v1"
+            p = C.load_placement(version) if version else {}
+            if not p:
+                abort(404, "no test content")
+            cur = conn().execute("INSERT INTO assessment (kind, content_id, started_at) VALUES (?, ?, ?)",
+                                 (kind, p["id"], now_iso()))
             conn().commit()
             row = conn().execute("SELECT * FROM assessment WHERE id=?", (cur.lastrowid,)).fetchone()
-        # add media URLs
+        p = C.load_placement(C.version_of(row["content_id"]))
         pid = p["id"]
         for sec in p["sections"]:
             for item in sec.get("items", []):
@@ -435,12 +478,13 @@ def create_app(db_path=None, content_root=None):
                     item["pictures"] = ["/media/" + C.picture_rel(o) for o in item["options"]]
             for cd in sec.get("can_do", []):
                 cd["audio"] = "/media/" + C.audio_rel(pid, cd["id"])
-        return jsonify(done=False, assessment_id=row["id"], progress=json.loads(row["progress_json"]), test=p)
+        return jsonify(done=False, kind=kind, assessment_id=row["id"],
+                       progress=json.loads(row["progress_json"]), test=p)
 
     def _current_assessment():
-        row = placement_row()
+        row = placement_row(test_kind())
         if not row or row["finished_at"]:
-            abort(400, "no placement in progress")
+            abort(400, "no test in progress")
         return row
 
     @app.post("/api/placement/answer")
@@ -473,7 +517,7 @@ def create_app(db_path=None, content_root=None):
             abort(400)
         folder = DATA / "recordings"
         folder.mkdir(parents=True, exist_ok=True)
-        name = f"placement-{row['id']}-{int(time.time())}.webm"
+        name = f"{row['kind']}-{row['id']}-{int(time.time())}.webm"
         f.save(folder / name)
         conn().execute("INSERT INTO recording (assessment_id, prompt_id, path, created_at) VALUES (?,?,?,?)",
                        (row["id"], request.form.get("prompt_id"), f"recordings/{name}", now_iso()))
@@ -484,14 +528,14 @@ def create_app(db_path=None, content_root=None):
     def placement_finish():
         row = _current_assessment()
         d = body()
-        p = C.load_placement()
+        p = C.load_placement(C.version_of(row["content_id"]))
         answers = conn().execute("SELECT * FROM assessment_answer WHERE assessment_id=?", (row["id"],)).fetchall()
 
         def items(section):
             return [(a["level_tag"] or "A1", a["correct"]) for a in answers
                     if a["section"] == section and a["correct"] is not None]
 
-        writing_sec = next(s for s in p["sections"] if s["id"] == "writing")
+        writing_sec = next(sec for sec in p["sections"] if sec["id"] == "writing")
         note = d.get("note", "")
         checks = scoring.note_checks(note, writing_sec.get("keywords", []))
         levels = {
@@ -503,9 +547,17 @@ def create_app(db_path=None, content_root=None):
             "writing": checks["level"],
         }
         conn().execute("INSERT INTO writing (day, kind, prompt_id, text, auto_score) VALUES (?,?,?,?,?)",
-                       (today().isoformat(), "placement_note", p["id"], note, checks["score"]))
+                       (today().isoformat(), f"{row['kind']}_note", p["id"], note, checks["score"]))
         conn().execute("UPDATE assessment SET finished_at=?, levels_json=? WHERE id=?",
                        (now_iso(), json.dumps(levels), row["id"]))
+        if row["kind"] == "levelcheck":
+            # today's level-test block is done; the time counts towards her daily goal
+            plan, done, _ = get_or_build_plan(today())
+            if any(b["key"] == "level_check" for b in plan["blocks"]) and "level_check" not in done:
+                done.append("level_check")
+            seconds = max(0, min(int(d.get("seconds", 0)), 3 * 3600))
+            conn().execute("UPDATE lesson_day SET done_json=?, seconds=seconds+? WHERE day=?",
+                           (json.dumps(done), seconds, today().isoformat()))
         conn().commit()
         return jsonify(ok=True, levels=levels)
 
@@ -577,7 +629,12 @@ def create_app(db_path=None, content_root=None):
             recordings=[dict(r) for r in recs], writings=[dict(r) for r in notes],
             hint_flags=[dict(r) for r in flags], picture_flags=pic_flags, streak=streak.current_streak(active_days(), t),
             api_usage=usage.this_month(c, t), api_budget_eur=float(config.get("MONTHLY_BUDGET_EUR", 25)),
-            goal_minutes=goal_minutes(), perfect_days=bonus_info()[0]["perfect_days"])
+            goal_minutes=goal_minutes(), perfect_days=bonus_info()[0]["perfect_days"],
+            readiness=readiness(),
+            level_history=[{"kind": r["kind"], "finished": r["finished_at"][:10],
+                            "levels": json.loads(r["levels_json"] or "{}")}
+                           for r in c.execute("SELECT * FROM assessment WHERE finished_at IS NOT NULL "
+                                              "ORDER BY finished_at")])
 
     @app.post("/api/paz/override")
     @paz_required
