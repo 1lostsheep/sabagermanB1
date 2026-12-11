@@ -81,8 +81,9 @@ export function picture(src, alt = "", flag = null) {
 }
 
 /** Small 🚩 button: flags a picture as not clear. Paz sees it on his page. */
-export function pictureFlag(img, { hidden = false } = {}) {
-  if (!img || img.tagName !== "IMG" || !img.dataset.flagItem) return null;
+export function pictureFlag(el, { hidden = false } = {}) {
+  const img = el && (el.tagName === "IMG" ? el : el.querySelector && el.querySelector("img"));
+  if (!img || !img.dataset.flagItem) return null;
   const btn = h("button", {
     class: "pic-flag", type: "button", title: "This picture is not clear", hidden,
     onclick: async (e) => {
@@ -99,11 +100,18 @@ export function pictureFlag(img, { hidden = false } = {}) {
   return btn;
 }
 
+/** A picture with its English meaning written underneath (Paz, 11 Dec 2026: pictures alone are not enough). */
+export function captionedPicture(src, caption, flag = null) {
+  return h("span", { class: "pic-cap" }, picture(src, caption || "", flag),
+    caption ? h("span", { class: "cap" }, caption) : null);
+}
+
 /** A standalone picture with its flag button underneath.
  *  afterAnswer: the flag only shows once the question on this screen is answered. */
-export function flaggedPicture(src, alt, flag, { afterAnswer = false } = {}) {
+export function flaggedPicture(src, alt, flag, { afterAnswer = false, caption = null } = {}) {
   const img = picture(src, alt, flag);
-  return h("div", { class: "pic-wrap" }, img, pictureFlag(img, { hidden: afterAnswer }));
+  return h("div", { class: "pic-wrap" }, img, caption ? h("span", { class: "cap" }, caption) : null,
+    pictureFlag(img, { hidden: afterAnswer }));
 }
 
 /** Wrap a choice button so a picture option gets its flag button below (never inside the button).

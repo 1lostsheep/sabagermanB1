@@ -666,6 +666,22 @@ def create_app(db_path=None, content_root=None):
         db.set_setting(conn(), "goal_start", (t - timedelta(days=t.weekday())).isoformat())
         return jsonify(ok=True, goal_minutes=goal_minutes())
 
+    @app.get("/api/paz/words")
+    @paz_required
+    def paz_words():
+        """Every word in the content, with Saba's status: known (box >= 3), learning or not yet."""
+        cards = {c.word_id: c for c in all_cards()}
+        out = []
+        for w in content()["words"]:
+            c = cards.get(w["id"])
+            status = "new" if not c else ("known" if c.box >= srs.KNOWN_BOX else "learning")
+            out.append({"id": w["id"], "de": w["de"], "en": w["en"], "topic": w.get("topic"),
+                        "picture": "/media/" + C.picture_rel(w["picture"]), "status": status,
+                        "box": c.box if c else None, "lapses": c.lapses if c else 0,
+                        "met": c.introduced_on.isoformat() if c else None,
+                        "next": c.due_date.isoformat() if c else None})
+        return jsonify(words=out)
+
     @app.get("/api/paz/recording/<int:rec_id>")
     @paz_required
     def paz_recording(rec_id):

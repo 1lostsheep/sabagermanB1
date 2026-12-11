@@ -35,7 +35,7 @@ A local German-learning app for **Saba**, so she passes the **DTZ at B1**. Paz b
 ## Design rules for Saba (most important)
 1. Explanations are in **very simple English (A2)**, with an **icon** next to every instruction.
 2. Every hard word or rule has an **optional Amharic hint** she can tap. Hints are **off by default**, and she can flag a hint that is wrong.
-3. Every new word has a **picture and audio**.
+3. Every new word has a **picture and audio**. In picture questions the **English meaning is written under each picture** (Paz, 11 Dec 2026); placement and level tests stay without captions.
 4. **One task per screen**, big buttons, very little text, **at most 5 new words per lesson**. After 3 study days in a row with every word right, she gets one bonus mini-lesson of 5 more new words per day in "Keep going" (Paz, 22 Nov 2026).
 5. Audio can **always be replayed and slowed down** (1×, 0.75×, 0.6×).
 6. **Warm tone**:

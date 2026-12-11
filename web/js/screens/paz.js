@@ -31,6 +31,7 @@ export async function render(root) {
     await login(root);
     d = await api.get("/api/paz/summary");
   }
+  const words = (await api.get("/api/paz/words")).words;
   const maxMin = Math.max(30, ...d.days.map((x) => x.minutes));
   const kpi = (n, l) => h("div", { class: "card" }, h("div", { class: "kpi" }, n ?? "–"), h("div", { class: "muted" }, l));
 
@@ -91,6 +92,7 @@ export async function render(root) {
             ...["speaking", "writing", "listening_reading", "vocabulary"].map((a) => h("td", {}, LV[x.levels[a]] || "–")))))) : null,
         h("p", { class: "muted" }, "Speaking is self-rated until the AI speaking partner (Phase 2) can measure it."));
     })(),
+    wordList(words),
     h("div", { class: "card" }, h("h2", {}, "Minutes per day"),
       h("table", {}, ...d.days.map((x) => h("tr", {},
         h("td", { style: "width:110px" }, new Date(x.day + "T12:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })),
@@ -129,4 +131,38 @@ export async function render(root) {
       h("p", { class: "muted" }, "Used from Phase 2 (speaking, letter marking, monthly check).")),
     h("div", { class: "card muted" }, "Pictures: ARASAAC (arasaac.org) by Sergio Palao, Government of Aragón, CC BY-NC-SA. Voices: Google Cloud Text-to-Speech or Piper (see LICENSES.md)."),
     h("button", { class: "btn", onclick: () => go("") }, "← Back to Saba's app")));
+}
+
+// Saba's words: every word with picture, German, English and her status.
+const STATUS = {
+  known: { label: "⭐ Known", tip: "right several times in a row (moved up the review schedule)" },
+  learning: { label: "🌱 Learning", tip: "met, not secure yet" },
+  new: { label: "⏳ Not yet", tip: "comes in a later lesson" },
+};
+function wordList(words) {
+  const grid = h("div", { class: "word-grid" });
+  const count = (st) => words.filter((w) => w.status === st).length;
+  let filter = "known";
+  const buttons = {};
+  const show = (st) => {
+    filter = st;
+    Object.entries(buttons).forEach(([k, b]) => b.classList.toggle("on", k === st));
+    const list = words.filter((w) => st === "all" || w.status === st);
+    grid.replaceChildren(...(list.length ? list.map((w) => h("div", { class: "word-tile " + w.status },
+      h("img", { src: w.picture, alt: "" }),
+      h("b", { lang: "de" }, w.de), h("span", { class: "muted" }, w.en),
+      h("small", {}, STATUS[w.status].label + (w.lapses ? ` · wrong ${w.lapses}×` : ""))))
+      : [h("p", { class: "muted" }, "No words here yet.")]));
+  };
+  const bar = h("div", { class: "filter-bar" }, ...["known", "learning", "new", "all"].map((st) => {
+    const b = h("button", { class: "btn", onclick: () => show(st) },
+      st === "all" ? `All (${words.length})` : `${STATUS[st].label} (${count(st)})`);
+    buttons[st] = b;
+    return b;
+  }));
+  show(count("known") ? "known" : "learning");
+  return h("div", { class: "card" }, h("h2", {}, "Saba's words"),
+    h("p", { class: "muted" }, "⭐ Known = " + STATUS.known.tip + ". 🌱 Learning = " + STATUS.learning.tip +
+      ". ⏳ Not yet = " + STATUS.new.tip + "."),
+    bar, grid);
 }

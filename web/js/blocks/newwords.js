@@ -3,7 +3,7 @@
 import { api } from "../api.js";
 import { player } from "../audio.js";
 import { S } from "../strings.js";
-import { choose, flaggedPicture, germanWord, h, hint, nextButton, picture, say, screen, shuffle, split, steps } from "../ui.js";
+import { captionedPicture, choose, flaggedPicture, germanWord, h, hint, nextButton, picture, say, screen, shuffle, split, steps } from "../ui.js";
 import { buildSentence } from "./wordorder.js";
 
 export async function run(root, block) {
@@ -31,7 +31,7 @@ export async function run(root, block) {
     const w = order[i];
     const opts = shuffle([w, ...shuffle(words.filter((o) => o !== w && o.picture !== w.picture)).slice(0, 2)]);
     const box = screen(root, steps(i + 1, order.length), say(S.tapPicture), player(w.audio, { autoplay: true, compact: true }));
-    if (await choose(box, opts.map((o) => picture(o.picture, "", { item: o.id, label: o.de })), opts.indexOf(w), { columns: opts.length, cls: "pic" })) score++;
+    if (await choose(box, opts.map((o) => captionedPicture(o.picture, o.en, { item: o.id, label: o.de })), opts.indexOf(w), { columns: opts.length, cls: "pic" })) score++;
   }
 
   // one sentence game

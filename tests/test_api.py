@@ -209,3 +209,16 @@ def test_weekly_tests_decide_the_level_test(client, monkeypatch):
     d = client.get("/api/paz/summary").get_json()
     assert [x["kind"] for x in d["level_history"]] == ["placement", "levelcheck"]
     assert d["readiness"]["due"] is False and d["readiness"]["weeks"] == []   # counting starts again
+
+
+def test_paz_word_list(client, monkeypatch):
+    finish_placement(client)
+    ids = next(b for b in client.get("/api/today").get_json()["blocks"] if b["type"] == "new_words")["word_ids"]
+    client.post("/api/words/learned", json={"word_ids": ids})
+    assert client.get("/api/paz/words").status_code == 401
+    client.post("/api/paz/login", json={"pin": "4321"})
+    words = client.get("/api/paz/words").get_json()["words"]
+    by = {w["id"]: w for w in words}
+    assert all(by[i]["status"] == "learning" for i in ids)
+    assert sum(1 for w in words if w["status"] == "new") == len(words) - len(ids)
+    assert by[ids[0]]["en"] and by[ids[0]]["picture"].startswith("/media/pictures/")

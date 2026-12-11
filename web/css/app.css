@@ -115,7 +115,10 @@ h2 { font-size: 1.3rem; margin: 0; }
 .choices.cols-4 { grid-template-columns: repeat(4, 1fr); }
 .btn.choice { font-size: 1.15rem; min-height: 6.5vh; }
 .btn.choice.pic { min-height: 0; padding: 0.8vh; }
-.btn.choice.pic img { width: auto; height: 17vh; max-width: 100%; object-fit: contain; }
+.btn.choice.pic img { width: auto; height: 15vh; max-width: 100%; object-fit: contain; }
+.pic-cap { display: flex; flex-direction: column; align-items: center; gap: 0.4vh; }
+.cap { font-size: 1.05rem; color: var(--muted); text-align: center; line-height: 1.2; }
+.btn.right .cap { color: var(--good); font-weight: 600; }
 .btn.right { background: var(--good-bg); border-color: var(--good); }
 .btn.show-right { border-color: var(--good); border-style: dashed; }
 .btn.tryagain { background: var(--amber-bg); border-color: var(--amber); opacity: .7; animation: wiggle .3s; }
@@ -219,6 +222,14 @@ textarea { min-height: 18vh; resize: none; }
 .paz .kpi { font-size: 1.8rem; font-weight: 700; }
 .paz .btn { min-height: 40px; font-size: 1rem; padding: 6px 12px; }
 .paz select { font: inherit; padding: 4px; }
+.paz .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.paz .filter-bar .btn.on { border-color: var(--primary); background: var(--good-bg); }
+.paz .word-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
+.paz .word-tile { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px;
+                  border: 1px solid var(--line); border-radius: 10px; padding: 6px; background: var(--card); }
+.paz .word-tile img { width: 64px; height: 64px; object-fit: contain; }
+.paz .word-tile.known { border-color: var(--good); }
+.paz .word-tile small { color: var(--muted); }
 .bar { height: 14px; background: var(--primary); border-radius: 4px; }
 
 .coming { display: flex; align-items: center; justify-content: center; gap: 1vw; flex-wrap: wrap; background: var(--card); border: 3px dashed var(--line); border-radius: 20px; padding: 1vh 1.5vw; font-size: 1.15rem; }
