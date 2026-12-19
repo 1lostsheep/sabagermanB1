@@ -222,3 +222,19 @@ def test_paz_word_list(client, monkeypatch):
     assert all(by[i]["status"] == "learning" for i in ids)
     assert sum(1 for w in words if w["status"] == "new") == len(words) - len(ids)
     assert by[ids[0]]["en"] and by[ids[0]]["picture"].startswith("/media/pictures/")
+
+
+def test_she_writes_words_every_day(client, monkeypatch):
+    finish_placement(client)
+    sp = next(b for b in client.get("/api/today").get_json()["blocks"] if b["type"] == "spell")
+    assert len(sp["words"]) == 3 and all(w["de"] and w["audio"] for w in sp["words"])
+    assert sp["sitting"] == 1
+    # on a day without a letter she also writes one whole sentence
+    monkeypatch.setenv("COACH_TODAY", "2026-11-10")
+    t = client.get("/api/today").get_json()
+    if not any(b["type"] == "writing" for b in t["blocks"]):
+        sp = next(b for b in t["blocks"] if b["type"] == "spell")
+        assert sp["sentence"]["de"] and sp["sentence"]["audio"].endswith(".ogg")
+    # extra practice: 2 words to write
+    client.post("/api/words/learned", json={"word_ids": ["w-schule", "w-kind"]})
+    assert len(client.get("/api/practice").get_json()["spell"]["words"]) == 2

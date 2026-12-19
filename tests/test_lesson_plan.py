@@ -28,7 +28,7 @@ def test_weekday_has_two_sittings_and_max_5_words():
     nw = next(b for b in p["blocks"] if b["key"] == "new_words")
     assert len(nw["word_ids"]) == 5 and nw["topic"] == "school"
     assert {b["sitting"] for b in p["blocks"]} == {1, 2}
-    assert keys(p)[:3] == ["review", "new_words", "listening"]
+    assert keys(p)[:4] == ["review", "new_words", "spell", "listening"]
     assert next(b for b in p["blocks"] if b["key"] == "speaking")["coming_soon"]
 
 
@@ -60,7 +60,7 @@ def test_writing_and_reading_alternate_on_weekdays():
 def test_saturday_is_mini_test_and_sunday_rest():
     sat, sun = MON + timedelta(days=5), MON + timedelta(days=6)
     p = lp.build_day_plan(sat, content(), set(), {}, 2, week_words=["w-s0", "w-s1"])
-    assert p["kind"] == "weekly_test" and keys(p) == ["review", "weekly_test", "writing"]
+    assert p["kind"] == "weekly_test" and keys(p) == ["review", "weekly_test", "spell", "writing"]
     p = lp.build_day_plan(sun, content(), set(), {}, 2)
     assert p["kind"] == "rest" and p["blocks"][0]["optional"]
     assert lp.build_day_plan(sun, content(), set(), {}, 0)["blocks"] == []
@@ -110,7 +110,7 @@ def test_saturday_test_uses_fresh_test_items_and_weekdays_never_do():
     c["reading"] += [{"id": "r-t-a2", "topic": "school", "level": "A2", "test": True}]
     sat = MON + timedelta(days=5)
     p = lp.build_day_plan(sat, c, set(), {}, 0, week_words=["w-s0"])
-    assert keys(p) == ["weekly_test", "test_listening_a2", "test_listening_b1", "test_reading_a2", "writing"]
+    assert keys(p) == ["weekly_test", "test_listening_a2", "test_listening_b1", "test_reading_a2", "spell", "writing"]
     for d in range(5):  # weekdays: never a test item
         wk = lp.build_day_plan(MON + timedelta(days=d), c, set(), {"l-s": "x", "l-d": "x"}, 0)
         assert all(b.get("item_id") not in ("l-t-a2", "l-t-b1", "r-t-a2") for b in wk["blocks"])
@@ -158,3 +158,27 @@ def test_week_without_word_test_is_judged_on_what_was_tested():
     assert w[0]["passed"] and w[0]["missing"] == []
     only_words = lp.weekly_results([("2026-11-28", "weekly_test", None, 10, 10)], {})
     assert not only_words[0]["passed"]          # listening/reading must be part of it
+
+
+def test_she_writes_words_every_day_and_sometimes_a_sentence():
+    c = content()
+    for i, w in enumerate(c["words"]):
+        w["example"] = {"de": f"Satz {i}.", "en": "x"}
+    sentence_days = 0
+    for d in range(6):  # Mon..Sat
+        p = lp.build_day_plan(MON + timedelta(days=d), c, {"w-s0", "w-s1"}, {}, 0, week_words=["w-s0", "w-s1"])
+        sp = next(b for b in p["blocks"] if b["key"] == "spell")
+        assert 1 <= len(sp["word_ids"]) <= lp.SPELL_WORDS
+        if "sentence_word" in sp:
+            sentence_days += 1
+            assert sp["sentence_word"] in sp["word_ids"]
+            assert "writing" not in keys(p)  # the sentence comes on days without a letter
+    assert 2 <= sentence_days <= 3
+
+
+def test_spell_uses_met_words_when_no_new_words():
+    c = content()
+    every = {w["id"] for w in c["words"]}
+    p = lp.build_day_plan(MON, c, every, {}, 0)
+    sp = next(b for b in p["blocks"] if b["key"] == "spell")
+    assert len(sp["word_ids"]) == lp.SPELL_WORDS and set(sp["word_ids"]) <= every

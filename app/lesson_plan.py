@@ -1,18 +1,21 @@
 """Builds the day's lesson from prepared content.
 
 Mon-Fri (2 sittings, about 75 min):
-  sitting 1: review (10) · new words (10) · listening (10)
+  sitting 1: review (10) · new words (10) · write the words (5) · listening (10)
   sitting 2: speaking (15, coming soon) · writing OR reading (20, alternating days) · real-life task (5)
-Saturday: review + mini-test of the week's words + one letter
+Saturday: review + mini-test of the week's words + write the words + one letter
+"Write the words": she types 3 words; on reading days (no letter) also one whole sentence.
 Sunday:   rest day (review is optional)
 
 The plan is built once per day and stored, so it stays the same all day.
 """
+import random
 from datetime import date, timedelta
 
 NEW_WORDS_PER_DAY = 5
 SATURDAY, SUNDAY = 5, 6
 WEEKLY_TEST_MAX_WORDS = 15
+SPELL_WORDS = 3
 
 
 def _block(key, kind, sitting, minutes, **extra):
@@ -54,6 +57,24 @@ def pick_item(items, used: dict, topic: str | None = None) -> str | None:
     return min(items, key=lambda i: (used[i["id"]], i["id"]))["id"]
 
 
+def spell_block(day: date, content, word_ids, introduced, sentence: bool, sitting: int = 1):
+    """She types words herself (and sometimes a whole sentence). Today's words first, else words she has met."""
+    by_id = {w["id"]: w for w in content.get("words", [])}
+    ids = [w for w in word_ids if w in by_id][:SPELL_WORDS]
+    if len(ids) < SPELL_WORDS:
+        met = sorted(w for w in introduced if w in by_id and w not in ids)
+        random.Random(day.toordinal()).shuffle(met)
+        ids += met[: SPELL_WORDS - len(ids)]
+    if not ids:
+        return None
+    extra = {"word_ids": ids}
+    if sentence:
+        with_ex = [w for w in ids if (by_id[w].get("example") or {}).get("de")]
+        if with_ex:
+            extra["sentence_word"] = with_ex[0]
+    return _block("spell", "spell", sitting, 5, **extra)
+
+
 def writing_day(day: date) -> bool:
     """Writing and reading alternate. Fri->Mon is 3 days, so weekdays always alternate."""
     return day.toordinal() % 2 == 0
@@ -91,6 +112,9 @@ def build_day_plan(day: date, content, introduced: set, used: dict, due_count: i
                 item = pick_item(test_items(content.get(kind, []), level), used)
                 if item:
                     blocks.append(_block(f"test_{area}_{level.lower()}", kind, 1, 5, item_id=item, test=True))
+        spell = spell_block(day, content, list(week_words)[-SPELL_WORDS:], introduced, sentence=False)
+        if spell:
+            blocks.append(spell)
         letter = pick_item(lesson_items(content.get("letters", [])), used)
         if letter:
             blocks.append(_block("writing", "writing", 1, 10, item_id=letter))
@@ -104,6 +128,10 @@ def build_day_plan(day: date, content, introduced: set, used: dict, due_count: i
     if new:
         topic = next(w["topic"] for w in content["words"] if w["id"] == new[0])
         blocks.append(_block("new_words", "new_words", 1, 10, word_ids=new, topic=topic))
+    # every day she writes words herself; on days without a letter also one whole sentence
+    spell = spell_block(day, content, new, introduced, sentence=not writing_day(day))
+    if spell:
+        blocks.append(spell)
     listening = pick_item(lesson_items(content.get("listening", [])), used, topic)
     if listening:
         blocks.append(_block("listening", "listening", 1, 10, item_id=listening))

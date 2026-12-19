@@ -47,6 +47,7 @@ A local German-learning app for **Saba**, so she passes the **DTZ at B1**. Paz b
    - coloured blocks for word order, with the verb always orange and always in slot 2;
    - article colours: der = blue, die = purple, das = green.
 8. Order of skills: listen, then speak, then read, then write.
+9. **She writes every day (Paz, 19 Dec 2026).** The "✍️ Write it" block (`spell`, sitting 1, also on Saturdays) has her type 3 words (today's new words, else words she has met). On days without a letter she also types one whole sentence from a word's `example`. "Keep going" has 2 words to type and sometimes a sentence. The check is forgiving (capitals, ae/oe/ue/ss, punctuation); there are ä ö ü ß buttons, and after 3 tries the answer is shown to copy.
 
 ## Layout
 - `app/`: the Flask server (`server.py`) and pure logic, kept separate from Flask so it can be tested:

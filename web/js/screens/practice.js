@@ -1,5 +1,5 @@
 // Extra practice any time, counted towards today's time goal.
-// A round: flashcards of her words, one sentence to build, and one listening/reading/task she has done before.
+// A round: flashcards of her words, one sentence to build, 2 words to write (sometimes a sentence), and one listening/reading/task she has done before.
 // Extra practice does not change the flashcard schedule.
 import { api } from "../api.js";
 import { runCards } from "../blocks/review.js";
@@ -47,6 +47,10 @@ export async function render(root) {
   }
   let [res, state] = await timed(() => runCards(root, data.cards, { record: false }));
   if (data.sentence) [, state] = await timed(() => buildSentence(root, data.sentence));
+  if (data.spell && data.spell.words.length) {
+    const spell = await import("../blocks/spell.js");
+    [, state] = await timed(() => spell.run(root, data.spell));
+  }
   if (data.extra && EXTRA[data.extra.type]) {
     const mod = await EXTRA[data.extra.type]();
     [, state] = await timed(() => mod.run(root, { item: data.extra.item }));

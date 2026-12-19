@@ -282,6 +282,10 @@ def create_app(db_path=None, content_root=None):
                 b["words"] = with_distractors(b["word_ids"])
             elif b["type"] == "weekly_test":
                 b["words"] = with_distractors(b["word_ids"])
+            elif b["type"] == "spell":
+                b["words"] = [word_view(cont["by_id"][w]) for w in b["word_ids"] if w in cont["by_id"]]
+                sw = cont["by_id"].get(b.get("sentence_word"))
+                b["sentence"] = word_view(sw)["example"] if sw else None
             elif b.get("item_id") and b["item_id"] in cont["by_id"]:
                 b["item"] = item_view(cont["by_id"][b["item_id"]])
             elif b["type"] == "speaking":
@@ -381,7 +385,13 @@ def create_app(db_path=None, content_root=None):
         met = [cont["by_id"][c.word_id] for c in cards if c.word_id in cont["by_id"]]
         with_blocks = [w for w in met if (w.get("example") or {}).get("blocks")]
         sentence = word_view(random.choice(with_blocks))["example"] if with_blocks else None
-        return jsonify(cards=with_distractors(ids), extra=extra, sentence=sentence)
+        # she writes 2 words herself, and now and then a whole sentence
+        spell = [word_view(w) for w in random.sample(met, min(2, len(met)))]
+        with_ex = [w for w in met if (w.get("example") or {}).get("de")]
+        spell_sentence = (word_view(random.choice(with_ex))["example"]
+                          if with_ex and random.random() < 0.35 else None)
+        return jsonify(cards=with_distractors(ids), extra=extra, sentence=sentence,
+                       spell={"words": spell, "sentence": spell_sentence})
 
     @app.post("/api/review")
     def review_answer():

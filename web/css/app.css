@@ -259,3 +259,13 @@ main.scroll .screen { height: auto; }
   .btn.choice.pic img { height: 14vh; }
   .picture { height: 20vh; }
 }
+
+/* "Write it": typing words and sentences */
+.spell-input { font-size: 1.6rem !important; text-align: center; letter-spacing: 0.03em; }
+.umlaut-keys { display: flex; gap: 0.6vw; justify-content: center; flex-wrap: wrap; margin: 1vh 0; }
+.umlaut-keys .btn.key { min-width: 3.2rem; padding: 0.6vh 0.8vw; font-size: 1.4rem; }
+.spell-help { text-align: center; min-height: 2.2em; }
+.spell-hint { font-size: 1.4rem; letter-spacing: 0.08em; }
+.spell-word { display: inline-block; margin: 0 0.3em; color: var(--muted, #888); }
+.spell-word.ok { color: var(--good); font-weight: 700; }
+.spell-answer { display: inline-block; font-size: 1.6rem; font-weight: 700; color: var(--good); background: var(--card); border: 3px dashed var(--good); border-radius: 14px; padding: 0.6vh 1.2vw; -webkit-user-select: text; user-select: text; }

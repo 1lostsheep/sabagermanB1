@@ -13,6 +13,7 @@ const BLOCKS = {
   writing: () => import("../blocks/writing.js"),
   task: () => import("../blocks/task.js"),
   weekly_test: () => import("../blocks/weekly_test.js"),
+  spell: () => import("../blocks/spell.js"),
 };
 const BLOCK_INTRO = {
   review:      { icon: "🃏", en: "My words: practise", am: "ቃላቶቼ፡ ልምምድ" },
@@ -23,6 +24,7 @@ const BLOCK_INTRO = {
   writing:     { icon: "✉️", en: "Writing a letter", am: "ደብዳቤ መጻፍ" },
   task:        { icon: "🏠", en: "Real life", am: "የዕለት ተዕለት ሕይወት" },
   weekly_test: { icon: "🏅", en: "Mini test", am: "ትንሽ ፈተና" },
+  spell:       { icon: "✍️", en: "Write it", am: "ጻፊው" },
 };
 const MAX_BLOCK_SECONDS = 40 * 60; // ignore time when she walked away
 
